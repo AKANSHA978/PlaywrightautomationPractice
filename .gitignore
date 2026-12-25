@@ -3,3 +3,8 @@ test-results/
 playwright-report/
 allure-results/
 allure-report/
+.env
+.env.*
+!.env.example
+generated-plans/
+blob-report/

@@ -1,30 +1,50 @@
+const { test, expect } = require('../fixtures/Pages.fixture');
+const { products } = require('../testData/products');
 
-const { test, expect } = require('@playwright/test');
-const { LoginPage } = require('../pages/LoginPage');
-const { InventoryPage } = require('../pages/InventoryPage');
-const { CartPage } = require('../pages/CartPage');
+test.describe('Shopping cart', () => {
+    test('shows selected products and preserves them when continuing shopping', async ({
+        page,
+        standardUser,
+        inventoryPage,
+        cartPage
+    }) => {
+        const selected = products.slice(0, 2).map(product => product.name);
+        for (const name of selected) {
+            await inventoryPage.addToCart(name);
+        }
 
-test('Verify Backpack in Cart', async ({ page }) => {
+        await inventoryPage.openCart();
+        await expect(cartPage.cartHeading).toBeVisible();
+        await expect(await cartPage.getProductNames()).toEqual(selected);
+        await expect(cartPage.checkoutButton).toBeVisible();
 
-    const loginPage = new LoginPage(page);
-    const inventoryPage = new InventoryPage(page);
-    const cartPage = new CartPage(page);
+        await cartPage.continueShopping();
+        await expect(inventoryPage.productsHeading).toBeVisible();
+        await inventoryPage.openCart();
+        await expect(await cartPage.getProductNames()).toEqual(selected);
+    });
 
-    // Login
-    await page.goto('/');
-    await loginPage.login('standard_user', 'secret_sauce');
+    test('removes a product from the cart and updates the badge', async ({
+        page,
+        standardUser,
+        inventoryPage,
+        cartPage
+    }) => {
+        const [removed, remaining] = products;
+        await inventoryPage.addToCart(removed.name);
+        await inventoryPage.addToCart(remaining.name);
+        await inventoryPage.openCart();
 
-    // Add product
-    await inventoryPage.addBackpackToCart();
+        await cartPage.removeProduct(removed.name);
 
-    // Open cart
-    await inventoryPage.openCart();
+        await expect(await cartPage.getProductNames()).toEqual([remaining.name]);
+        await expect(page.locator('.shopping_cart_badge')).toHaveText('1');
+    });
 
-    // Verify cart
-    await expect(cartPage.cartHeading).toBeVisible();
-    await expect(cartPage.backpackName).toBeVisible();
+    test('cart is empty for a new session', async ({ standardUser, inventoryPage, cartPage }) => {
+        await inventoryPage.openCart();
 
-    // Verify checkout button
-    await expect(cartPage.checkoutButton).toBeVisible();
-
+        await expect(cartPage.cartItems).toHaveCount(0);
+        await expect(cartPage.cartHeading).toBeVisible();
+    });
 });

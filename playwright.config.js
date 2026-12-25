@@ -1,31 +1,47 @@
 
-const { defineConfig } = require('@playwright/test');
+require('dotenv').config();
+
+const { defineConfig, devices } = require('@playwright/test');
+
+const isCI = Boolean(process.env.CI);
 
 module.exports = defineConfig({
-
     testDir: './tests',
-
     fullyParallel: true,
-
-    retries: 0,
-
-    workers: 2,
-
+    forbidOnly: isCI,
+    retries: isCI ? 2 : 0,
+    workers: isCI ? 2 : undefined,
+    timeout: 60_000,
+    expect: {
+        timeout: 10_000
+    },
     reporter: [
+        ...(isCI ? [['github']] : []),
         ['list'],
-        ['html', { open: 'never' }],
-        ['allure-playwright']
+        ['html', { outputFolder: 'playwright-report', open: 'never' }],
+        ['allure-playwright', { resultsDir: 'allure-results' }]
     ],
-
     use: {
-        baseURL: 'https://www.saucedemo.com',
-
-        browserName: 'chromium',
-
+        baseURL: process.env.BASE_URL || 'https://www.saucedemo.com',
         headless: true,
-
+        actionTimeout: 10_000,
+        navigationTimeout: 30_000,
         screenshot: 'only-on-failure',
-
-        trace: 'retain-on-failure'
-    }
+        trace: 'retain-on-failure',
+        video: 'retain-on-failure'
+    },
+    projects: [
+        {
+            name: 'chromium',
+            use: { ...devices['Desktop Chrome'] }
+        },
+        {
+            name: 'firefox',
+            use: { ...devices['Desktop Firefox'] }
+        },
+        {
+            name: 'webkit',
+            use: { ...devices['Desktop Safari'] }
+        }
+    ]
 });

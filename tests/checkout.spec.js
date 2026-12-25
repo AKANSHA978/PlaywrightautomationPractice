@@ -1,50 +1,85 @@
+const { test, expect } = require('../fixtures/Pages.fixture');
+const { products } = require('../testData/products');
+const { checkoutCustomer } = require('../testData/customer');
 
-const { test, expect } = require('@playwright/test');
+test.describe('Checkout', () => {
+    test('validates required customer information', async ({
+        page,
+        standardUser,
+        inventoryPage,
+        cartPage,
+        checkoutPage
+    }) => {
+        await inventoryPage.addToCart(products[0].name);
+        await inventoryPage.openCart();
+        await cartPage.clickCheckout();
 
-const { LoginPage } = require('../pages/LoginPage');
-const { InventoryPage } = require('../pages/InventoryPage');
-const { CartPage } = require('../pages/CartPage');
-const { CheckoutPage } = require('../pages/CheckoutPage');
+        await checkoutPage.clickContinue();
+        await expect(checkoutPage.errorMessage).toContainText('First Name is required');
 
-test('Complete Backpack Purchase', async ({ page }) => {
+        await checkoutPage.firstNameInput.fill(checkoutCustomer.firstName);
+        await checkoutPage.clickContinue();
+        await expect(checkoutPage.errorMessage).toContainText('Last Name is required');
 
-    const loginPage = new LoginPage(page);
-    const inventoryPage = new InventoryPage(page);
-    const cartPage = new CartPage(page);
-    const checkoutPage = new CheckoutPage(page);
+        await checkoutPage.lastNameInput.fill(checkoutCustomer.lastName);
+        await checkoutPage.clickContinue();
+        await expect(checkoutPage.errorMessage).toContainText('Postal Code is required');
+    });
 
-    // Step 1: Login
-    await page.goto('/');
-    await loginPage.login('standard_user', 'secret_sauce');
+    test('cancel returns from information step to the cart', async ({
+        page,
+        standardUser,
+        inventoryPage,
+        cartPage,
+        checkoutPage
+    }) => {
+        await inventoryPage.addToCart(products[0].name);
+        await inventoryPage.openCart();
+        await cartPage.clickCheckout();
+        await expect(checkoutPage.informationTitle).toBeVisible();
 
-    // Step 2: Add Backpack
-    await inventoryPage.addBackpackToCart();
+        await checkoutPage.cancel();
 
-    // Step 3: Open Cart
-    await inventoryPage.openCart();
+        await expect(page).toHaveURL(/cart\.html/);
+        await expect(cartPage.getProduct(products[0].name)).toBeVisible();
+    });
 
-    // Step 4: Verify Cart
-    await expect(cartPage.backpackName).toBeVisible();
+    test('reviews correct totals and completes an order', { tag: '@smoke' }, async ({
+        page,
+        standardUser,
+        inventoryPage,
+        cartPage,
+        checkoutPage
+    }) => {
+        const selectedProducts = products.slice(0, 2);
+        for (const product of selectedProducts) {
+            await inventoryPage.addToCart(product.name);
+        }
+        await inventoryPage.openCart();
+        await cartPage.clickCheckout();
+        await checkoutPage.enterCustomerInformation(
+            checkoutCustomer.firstName,
+            checkoutCustomer.lastName,
+            checkoutCustomer.postalCode
+        );
+        await checkoutPage.clickContinue();
 
-    // Step 5: Checkout
-    await cartPage.clickCheckout();
+        await expect(checkoutPage.overviewTitle).toBeVisible();
+        await expect(checkoutPage.summaryItems).toHaveCount(selectedProducts.length);
+        const subtotal = await checkoutPage.getPrice(checkoutPage.subtotalLabel);
+        const tax = await checkoutPage.getPrice(checkoutPage.taxLabel);
+        const total = await checkoutPage.getPrice(checkoutPage.totalLabel);
+        const expectedSubtotal = selectedProducts.reduce((sum, product) => sum + product.price, 0);
 
-    // Step 6: Enter Customer Details
-    await checkoutPage.enterCustomerInformation(
-        'Test',
-        'User',
-        '452001'
-    );
+        expect(subtotal).toBe(expectedSubtotal);
+        expect(total).toBeCloseTo(subtotal + tax, 2);
 
-    await checkoutPage.clickContinue();
+        await checkoutPage.finishOrder();
+        await expect(checkoutPage.confirmationMessage).toBeVisible();
+        await expect(page).toHaveURL(/checkout-complete\.html/);
 
-    // Step 7: Verify Overview
-    await expect(checkoutPage.overviewTitle).toBeVisible();
-
-    // Step 8: Finish Order
-    await checkoutPage.finishOrder();
-
-    // Step 9: Verify Confirmation
-    await expect(checkoutPage.confirmationMessage).toBeVisible();
-
+        await checkoutPage.backToHome();
+        await expect(inventoryPage.productsHeading).toBeVisible();
+        await expect(page.locator('.shopping_cart_badge')).toHaveCount(0);
+    });
 });

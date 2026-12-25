@@ -1,28 +1,30 @@
 
 class CartPage {
-
     constructor(page) {
         this.page = page;
-
-        // Cart page heading
         this.cartHeading = page.getByText('Your Cart', {
             exact: true
         });
-
-        // Backpack product in cart
-        this.backpackName = page.getByText('Sauce Labs Backpack', {
-            exact: true
-        });
-
-        // Checkout button
+        this.cartItems = page.locator('.cart_item');
         this.checkoutButton = page.getByRole('button', {
             name: 'Checkout'
         });
-
-        // Continue shopping button
         this.continueShoppingButton = page.getByRole('button', {
-            name: 'Continue Shopping'
+            name: 'Continue Shopping',
+            exact: true
         });
+    }
+
+    getProduct(name) {
+        return this.cartItems.filter({ hasText: name });
+    }
+
+    async getProductNames() {
+        return this.cartItems.locator('.inventory_item_name').allTextContents();
+    }
+
+    async removeProduct(name) {
+        await this.getProduct(name).getByRole('button', { name: 'Remove' }).click();
     }
 
     async clickCheckout() {

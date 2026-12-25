@@ -1,10 +1,18 @@
 {
   "scripts": {
     "test": "playwright test",
-    "test:headed": "playwright test --headed"
+    "test:headed": "playwright test --headed",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:unit": "node --test agents/planSchema.test.js",
+    "test:ai-plan": "playwright test --config=playwright.ai.config.js",
+    "plan:ai": "node agents/generatePlan.js",
+    "report": "playwright show-report"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@playwright/test": "^1.66.1",
-    "allure-playwright": "^3.16.0"
+    "allure-playwright": "^3.16.0",
+    "dotenv": "^18.0.10",
+    "zod": "^4.6.7"
   }
 }
