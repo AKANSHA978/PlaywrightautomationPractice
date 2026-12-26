@@ -19,6 +19,7 @@ module.exports = defineConfig({
         ...(isCI ? [['github']] : []),
         ['list'],
         ['html', { outputFolder: 'playwright-report', open: 'never' }],
+        ['junit', { outputFile: 'test-results/junit.xml' }],
         ['allure-playwright', { resultsDir: 'allure-results' }]
     ],
     use: {

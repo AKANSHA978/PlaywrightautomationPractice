@@ -73,6 +73,25 @@ utils/        Shared test utilities
 .github/      GitHub Actions workflow
 ```
 
-## CI
+## Jenkins
+
+The repository includes a `Jenkinsfile` for a reproducible Linux Docker agent. It runs planner schema tests, then the full Chromium, Firefox, and WebKit suite, publishes JUnit results, and archives Playwright/Allure artifacts.
+
+Jenkins prerequisites:
+
+- A Linux Jenkins agent with Docker available
+- Jenkins Pipeline, Docker Pipeline, and JUnit plugins
+- Network access to GitHub, npm, and SauceDemo
+
+Create a **Pipeline** job in Jenkins:
+
+1. Select **Pipeline script from SCM** and choose **Git**.
+2. Set the repository URL to `https://github.com/AKANSHA978/PlaywrightautomationPractice.git`.
+3. Use branch specifier `*/main`.
+4. Set script path to `Jenkinsfile`, then save and run **Build Now**.
+
+The repository is public, so checkout does not require a GitHub credential. Do not put GitHub or Claude tokens in the Jenkinsfile. Jenkins creates a fresh browser container for each build.
+
+## GitHub Actions
 
 GitHub Actions runs unit tests and the browser suite on Chromium, Firefox, and WebKit for pushes and pull requests. HTML reports, Allure results, traces, screenshots, and videos are uploaded as workflow artifacts. CI does not need a Claude API secret.
