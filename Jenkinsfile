@@ -1,10 +1,5 @@
 pipeline {
-    agent {
-        docker {
-            image 'mcr.microsoft.com/playwright:v1.66.1-noble'
-            args '--ipc=host'
-        }
-    }
+    agent any
 
     options {
         skipDefaultCheckout(true)
@@ -28,19 +23,20 @@ pipeline {
 
         stage('Install dependencies') {
             steps {
-                sh 'npm ci'
+                bat 'npm ci'
+                bat 'npx playwright install chromium firefox webkit'
             }
         }
 
         stage('Planner schema tests') {
             steps {
-                sh 'npm run test:unit'
+                bat 'npm run test:unit'
             }
         }
 
         stage('Playwright browser tests') {
             steps {
-                sh 'npm test'
+                bat 'npm test'
             }
         }
     }

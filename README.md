@@ -75,12 +75,12 @@ utils/        Shared test utilities
 
 ## Jenkins
 
-The repository includes a `Jenkinsfile` for a reproducible Linux Docker agent. It runs planner schema tests, then the full Chromium, Firefox, and WebKit suite, publishes JUnit results, and archives Playwright/Allure artifacts.
+The repository includes a `Jenkinsfile` for the current Windows Jenkins agent. It installs Playwright browsers, runs planner schema tests and the full Chromium, Firefox, and WebKit suite, publishes JUnit results, and archives Playwright/Allure artifacts.
 
 Jenkins prerequisites:
 
-- A Linux Jenkins agent with Docker available
-- Jenkins Pipeline, Docker Pipeline, and JUnit plugins
+- A Windows Jenkins agent with Node.js 22+, npm, Git, and the Playwright-supported browser dependencies
+- Jenkins Pipeline and JUnit plugins
 - Network access to GitHub, npm, and SauceDemo
 
 Create a **Pipeline** job in Jenkins:
@@ -90,7 +90,7 @@ Create a **Pipeline** job in Jenkins:
 3. Use branch specifier `*/main`.
 4. Set script path to `Jenkinsfile`, then save and run **Build Now**.
 
-The repository is public, so checkout does not require a GitHub credential. Do not put GitHub or Claude tokens in the Jenkinsfile. Jenkins creates a fresh browser container for each build.
+The repository is public, so checkout does not require a GitHub credential. Do not put GitHub or Claude tokens in the Jenkinsfile.
 
 ## GitHub Actions
 
