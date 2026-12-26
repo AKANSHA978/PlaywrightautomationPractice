@@ -75,7 +75,7 @@ utils/        Shared test utilities
 
 ## Jenkins
 
-The repository includes a `Jenkinsfile` for the current Windows Jenkins agent. It installs Playwright browsers, runs planner schema tests and the full Chromium, Firefox, and WebKit suite, publishes JUnit results, and archives Playwright/Allure artifacts.
+The repository includes a `Jenkinsfile` for the current Windows Jenkins agent. It installs Chromium, runs planner schema tests and the Chromium regression suite, publishes JUnit results, and archives Playwright/Allure artifacts. The Playwright configuration retains Firefox and WebKit projects for use on compatible CI agents.
 
 Jenkins prerequisites:
 

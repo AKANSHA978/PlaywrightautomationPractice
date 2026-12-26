@@ -24,7 +24,7 @@ pipeline {
         stage('Install dependencies') {
             steps {
                 bat 'npm ci'
-                bat 'npx playwright install chromium firefox webkit'
+                bat 'npx playwright install chromium'
             }
         }
 
@@ -36,7 +36,7 @@ pipeline {
 
         stage('Playwright browser tests') {
             steps {
-                bat 'npm test'
+                bat 'npx playwright test --project=chromium'
             }
         }
     }

@@ -51,10 +51,13 @@ test.describe('Product inventory', () => {
     test('adds a product to the cart from its detail page', async ({ page, standardUser, inventoryPage }) => {
         const product = products[0];
         await inventoryPage.openProduct(product.name);
-        await page.getByRole('button', { name: 'Add to cart' }).click();
+        await expect(page).toHaveURL(/inventory-item\.html/);
+        await expect(page.getByText(product.name, { exact: true })).toBeVisible();
+        const detail = page.locator('.inventory_details');
+        await detail.getByRole('button', { name: 'Add to cart' }).click();
 
         await expect(page.locator('.shopping_cart_badge')).toHaveText('1');
-        await expect(page.getByRole('button', { name: 'Remove' })).toBeVisible();
+        await expect(detail.getByRole('button', { name: 'Remove' })).toBeVisible();
     });
 
     test('updates cart count when products are added and removed', async ({ page, standardUser, inventoryPage }) => {
