@@ -75,11 +75,11 @@ utils/        Shared test utilities
 
 ## Jenkins
 
-The repository includes a `Jenkinsfile` for the current Windows Jenkins agent. It installs Chromium, runs planner schema tests and the Chromium regression suite, publishes JUnit results, and archives Playwright/Allure artifacts. The Playwright configuration retains Firefox and WebKit projects for use on compatible CI agents.
+The repository includes a cross-platform `Jenkinsfile`. It uses `bat` on Windows agents and `sh` on Linux agents, installs Chromium, runs planner schema tests and the Chromium regression suite, publishes both suites as Jenkins JUnit results, and archives the Playwright HTML report, Allure results, and test output. Jenkins takes the SauceDemo URL from `playwright.config.js` (`BASE_URL` can still be supplied externally to override it). Firefox and WebKit remain available in the Playwright configuration for compatible agents.
 
 Jenkins prerequisites:
 
-- A Windows Jenkins agent with Node.js 22+, npm, Git, and the Playwright-supported browser dependencies
+- A Windows or Linux Jenkins agent with Node.js 22+, npm, Git, and the Playwright-supported browser dependencies for Chromium
 - Jenkins Pipeline and JUnit plugins
 - Network access to GitHub, npm, and SauceDemo
 
@@ -90,7 +90,7 @@ Create a **Pipeline** job in Jenkins:
 3. Use branch specifier `*/main`.
 4. Set script path to `Jenkinsfile`, then save and run **Build Now**.
 
-The repository is public, so checkout does not require a GitHub credential. Do not put GitHub or Claude tokens in the Jenkinsfile.
+The repository is public, so checkout does not require a GitHub credential. Do not put GitHub or Claude tokens in the Jenkinsfile. Jenkins displays test counts, failures, and historical trends through the JUnit results; the archived `playwright-report/` contains the interactive Playwright report, and `allure-results/` contains raw Allure data.
 
 ## GitHub Actions
 

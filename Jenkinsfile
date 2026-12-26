@@ -1,3 +1,11 @@
+def runOnAgent(String command) {
+    if (isUnix()) {
+        sh(script: command)
+    } else {
+        bat(script: command)
+    }
+}
+
 pipeline {
     agent any
 
@@ -11,7 +19,6 @@ pipeline {
 
     environment {
         CI = 'true'
-        BASE_URL = 'https://www.saucedemo.com'
     }
 
     stages {
@@ -23,27 +30,33 @@ pipeline {
 
         stage('Install dependencies') {
             steps {
-                bat 'npm ci'
-                bat 'npx playwright install chromium'
+                script {
+                    runOnAgent('npm ci')
+                    runOnAgent('npx playwright install chromium')
+                }
             }
         }
 
         stage('Planner schema tests') {
             steps {
-                bat 'npm run test:unit'
+                script {
+                    runOnAgent('npm run test:unit:ci')
+                }
             }
         }
 
         stage('Playwright browser tests') {
             steps {
-                bat 'npx playwright test --project=chromium'
+                script {
+                    runOnAgent('npx playwright test --project=chromium')
+                }
             }
         }
     }
 
     post {
         always {
-            junit testResults: 'test-results/junit.xml', allowEmptyResults: true
+            junit testResults: 'test-results/*.xml', allowEmptyResults: false
             archiveArtifacts artifacts: 'playwright-report/**,allure-results/**,test-results/**',
                 allowEmptyArchive: true,
                 fingerprint: true
