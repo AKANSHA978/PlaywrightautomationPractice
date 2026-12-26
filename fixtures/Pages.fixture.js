@@ -7,17 +7,17 @@ const { CheckoutPage } = require('../pages/CheckoutPage');
 const { demoUsers } = require('../testData/users');
 
 const test = base.extend({
-    loginPage: async ({ page }, use) => {
-        await use(new LoginPage(page));
+    loginPage: async ({ page }, use, testInfo) => {
+        await use(new LoginPage(page, testInfo));
     },
-    inventoryPage: async ({ page }, use) => {
-        await use(new InventoryPage(page));
+    inventoryPage: async ({ page }, use, testInfo) => {
+        await use(new InventoryPage(page, testInfo));
     },
     cartPage: async ({ page }, use) => {
         await use(new CartPage(page));
     },
-    checkoutPage: async ({ page }, use) => {
-        await use(new CheckoutPage(page));
+    checkoutPage: async ({ page }, use, testInfo) => {
+        await use(new CheckoutPage(page, testInfo));
     },
     standardUser: async ({ page, loginPage, inventoryPage }, use) => {
         await page.goto('/');

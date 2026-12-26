@@ -3,9 +3,9 @@
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "test:smoke": "playwright test --grep @smoke",
-    "test:unit": "node --test agents/planSchema.test.js",
+    "test:unit": "node --test agents/planSchema.test.js agents/healerAgent.test.js",
     "pretest:unit:ci": "node -e \"require('node:fs').mkdirSync('unit-test-results', { recursive: true })\"",
-    "test:unit:ci": "node --test --test-reporter=junit --test-reporter-destination=unit-test-results/planner-schema.xml agents/planSchema.test.js",
+    "test:unit:ci": "node --test --test-reporter=junit --test-reporter-destination=unit-test-results/agent-tests.xml agents/planSchema.test.js agents/healerAgent.test.js",
     "test:ai-plan": "playwright test --config=playwright.ai.config.js",
     "plan:ai": "node agents/generatePlan.js",
     "report": "playwright show-report"

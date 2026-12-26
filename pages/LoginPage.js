@@ -1,6 +1,9 @@
+const { HealerAgent } = require('../agents/healerAgent');
+
 class LoginPage {
-    constructor(page) {
+    constructor(page, testInfo) {
         this.page = page;
+        this.healer = new HealerAgent(page, testInfo);
         this.usernameInput = page.locator('#user-name');
         this.passwordInput = page.locator('#password');
         this.loginButton = page.locator('#login-button');
@@ -8,9 +11,33 @@ class LoginPage {
     }
 
     async login(username, password) {
-        await this.usernameInput.fill(username);
-        await this.passwordInput.fill(password);
-        await this.loginButton.click();
+        await this.healer.perform(
+            'username field',
+            this.usernameInput,
+            [{
+                locator: this.page.getByPlaceholder('Username', { exact: true }),
+                strategy: 'Username placeholder'
+            }],
+            locator => locator.fill(username)
+        );
+        await this.healer.perform(
+            'password field',
+            this.passwordInput,
+            [{
+                locator: this.page.getByPlaceholder('Password', { exact: true }),
+                strategy: 'Password placeholder'
+            }],
+            locator => locator.fill(password)
+        );
+        await this.healer.perform(
+            'login button',
+            this.loginButton,
+            [{
+                locator: this.page.getByRole('button', { name: 'Login', exact: true }),
+                strategy: 'button role and accessible name'
+            }],
+            locator => locator.click()
+        );
     }
 }
 

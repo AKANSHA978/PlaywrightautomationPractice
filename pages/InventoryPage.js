@@ -1,7 +1,10 @@
 
+const { HealerAgent } = require('../agents/healerAgent');
+
 class InventoryPage {
-    constructor(page) {
+    constructor(page, testInfo) {
         this.page = page;
+        this.healer = new HealerAgent(page, testInfo);
         this.productCards = page.locator('.inventory_item');
         this.sortSelect = page.locator('[data-test="product-sort-container"]');
         this.cartLink = page.locator('.shopping_cart_link');
@@ -27,7 +30,15 @@ class InventoryPage {
     }
 
     async sortProducts(option) {
-        await this.sortSelect.selectOption(option);
+        await this.healer.perform(
+            'product sort control',
+            this.sortSelect,
+            [{
+                locator: this.page.getByRole('combobox'),
+                strategy: 'combobox role'
+            }],
+            locator => locator.selectOption(option)
+        );
     }
 
     async addToCart(name) {
@@ -45,21 +56,53 @@ class InventoryPage {
     }
 
     async openCart() {
-        await this.cartLink.click();
+        await this.healer.perform(
+            'shopping cart link',
+            this.cartLink,
+            [{
+                locator: this.page.locator('[data-test="shopping-cart-link"]'),
+                strategy: 'shopping-cart test attribute'
+            }],
+            locator => locator.click()
+        );
     }
 
     async openMenu() {
-        await this.menuButton.click();
+        await this.healer.perform(
+            'menu button',
+            this.menuButton,
+            [{
+                locator: this.page.getByRole('button', { name: 'Open Menu', exact: true }),
+                strategy: 'button role and accessible name'
+            }],
+            locator => locator.click()
+        );
     }
 
     async logout() {
         await this.openMenu();
-        await this.logoutLink.click();
+        await this.healer.perform(
+            'logout link',
+            this.logoutLink,
+            [{
+                locator: this.page.getByRole('link', { name: 'Logout', exact: true }),
+                strategy: 'link role and accessible name'
+            }],
+            locator => locator.click()
+        );
     }
 
     async resetAppState() {
         await this.openMenu();
-        await this.resetAppStateLink.click();
+        await this.healer.perform(
+            'reset app state link',
+            this.resetAppStateLink,
+            [{
+                locator: this.page.getByRole('link', { name: 'Reset App State', exact: true }),
+                strategy: 'link role and accessible name'
+            }],
+            locator => locator.click()
+        );
     }
 }
 

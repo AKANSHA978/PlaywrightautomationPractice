@@ -51,6 +51,12 @@ npm run test:ai-plan
 
 The executor supports only explicit page-object actions and named assertions. It rejects arbitrary selectors, JavaScript, URLs, and unknown actions. AI planning is not needed for normal tests or CI.
 
+## Locator Healer Agent
+
+The Healer Agent is deterministic and does not send page content to Claude. When a supported page-object selector is missing, it tries its explicitly defined alternative (such as an accessible role or placeholder) and uses it only if exactly one visible element matches. Successful healing is logged and attached to the Playwright test report. Ambiguous or missing alternatives do not heal; the original locator action runs and fails normally. The agent never edits source files or hides action failures.
+
+The initial supported actions cover login, inventory navigation/sorting, and checkout form controls. Add alternatives deliberately in the relevant page object when expanding coverage.
+
 ## Test coverage
 
 - Login success, locked-out and invalid users, and required-field errors
@@ -64,7 +70,7 @@ SauceDemo is a public demo site. Keep tests independent and avoid running them a
 ## Project layout
 
 ```text
-agents/       Claude plan generation, validation, execution, and schema tests
+agents/       Claude planner, deterministic locator healer, and agent tests
 fixtures/     Shared Playwright fixtures and authenticated-user setup
 pages/        Page objects
 testData/     Demo users, products, and checkout data

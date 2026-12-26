@@ -1,7 +1,10 @@
 
+const { HealerAgent } = require('../agents/healerAgent');
+
 class CheckoutPage {
-    constructor(page) {
+    constructor(page, testInfo) {
         this.page = page;
+        this.healer = new HealerAgent(page, testInfo);
         this.firstNameInput = page.locator('#first-name');
         this.lastNameInput = page.locator('#last-name');
         this.postalCodeInput = page.locator('#postal-code');
@@ -20,21 +23,69 @@ class CheckoutPage {
     }
 
     async enterCustomerInformation(firstName, lastName, postalCode) {
-        await this.firstNameInput.fill(firstName);
-        await this.lastNameInput.fill(lastName);
-        await this.postalCodeInput.fill(postalCode);
+        await this.healer.perform(
+            'first name field',
+            this.firstNameInput,
+            [{
+                locator: this.page.getByPlaceholder('First Name', { exact: true }),
+                strategy: 'First Name placeholder'
+            }],
+            locator => locator.fill(firstName)
+        );
+        await this.healer.perform(
+            'last name field',
+            this.lastNameInput,
+            [{
+                locator: this.page.getByPlaceholder('Last Name', { exact: true }),
+                strategy: 'Last Name placeholder'
+            }],
+            locator => locator.fill(lastName)
+        );
+        await this.healer.perform(
+            'postal code field',
+            this.postalCodeInput,
+            [{
+                locator: this.page.getByPlaceholder('Zip/Postal Code', { exact: true }),
+                strategy: 'Zip/Postal Code placeholder'
+            }],
+            locator => locator.fill(postalCode)
+        );
     }
 
     async clickContinue() {
-        await this.continueButton.click();
+        await this.healer.perform(
+            'checkout continue button',
+            this.continueButton,
+            [{
+                locator: this.page.getByRole('button', { name: 'Continue', exact: true }),
+                strategy: 'button role and accessible name'
+            }],
+            locator => locator.click()
+        );
     }
 
     async finishOrder() {
-        await this.finishButton.click();
+        await this.healer.perform(
+            'finish order button',
+            this.finishButton,
+            [{
+                locator: this.page.getByRole('button', { name: 'Finish', exact: true }),
+                strategy: 'button role and accessible name'
+            }],
+            locator => locator.click()
+        );
     }
 
     async cancel() {
-        await this.cancelButton.click();
+        await this.healer.perform(
+            'checkout cancel button',
+            this.cancelButton,
+            [{
+                locator: this.page.getByRole('button', { name: 'Cancel', exact: true }),
+                strategy: 'button role and accessible name'
+            }],
+            locator => locator.click()
+        );
     }
 
     async backToHome() {
