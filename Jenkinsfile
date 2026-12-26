@@ -56,8 +56,8 @@ pipeline {
 
     post {
         always {
-            junit testResults: 'test-results/*.xml,unit-test-results/*.xml', allowEmptyResults: false
-            archiveArtifacts artifacts: 'playwright-report/**,allure-results/**,test-results/**,unit-test-results/**',
+            junit testResults: 'test-results/*.xml,unit-test-results/agent-tests.xml', allowEmptyResults: false
+            archiveArtifacts artifacts: 'playwright-report/**,allure-results/**,test-results/**,unit-test-results/agent-tests.xml',
                 allowEmptyArchive: true,
                 fingerprint: true
         }
