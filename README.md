@@ -75,7 +75,7 @@ utils/        Shared test utilities
 
 ## Jenkins
 
-The repository includes a cross-platform `Jenkinsfile`. It uses `bat` on Windows agents and `sh` on Linux agents, installs Chromium, runs planner schema tests and the Chromium regression suite, publishes both suites as Jenkins JUnit results, and archives the Playwright HTML report, Allure results, and test output. Jenkins takes the SauceDemo URL from `playwright.config.js` (`BASE_URL` can still be supplied externally to override it). Firefox and WebKit remain available in the Playwright configuration for compatible agents.
+The repository includes a cross-platform `Jenkinsfile`. It uses `bat` on Windows agents and `sh` on Linux agents, installs Chromium, runs planner schema tests and the Chromium regression suite, publishes both suites as Jenkins JUnit results, and archives the Playwright HTML report, Allure results, and test output. Planner test results are kept separate from Playwright's cleaned output directory. Jenkins takes the SauceDemo URL from `playwright.config.js` (`BASE_URL` can still be supplied externally to override it). Firefox and WebKit remain available in the Playwright configuration for compatible agents.
 
 Jenkins prerequisites:
 

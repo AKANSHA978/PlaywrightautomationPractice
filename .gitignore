@@ -1,5 +1,6 @@
 node_modules/
 test-results/
+unit-test-results/
 playwright-report/
 allure-results/
 allure-report/
