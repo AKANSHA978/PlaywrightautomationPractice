@@ -1,103 +1,194 @@
-# SauceDemo Playwright Automation
+# Playwright Automation Practice
 
-JavaScript end-to-end automation for the public SauceDemo training application. The framework uses Playwright Test, page objects, shared fixtures, deterministic regression tests, cross-browser projects, and an optional Claude planner that produces reviewable test plans.
+A JavaScript-based end-to-end test automation framework built using **Playwright Test**. This repository demonstrates practical automation concepts, reusable Page Object Model (POM) architecture, test organization, environment configuration, and CI/CD integration.
 
-## Requirements
+## Tech Stack
+
+- **Language:** JavaScript
+- **Automation Tool:** Playwright
+- **Test Runner:** Playwright Test
+- **Design Pattern:** Page Object Model (POM)
+- **Test Organization:** Fixtures and reusable utilities
+- **Test Data:** Centralized test data management
+- **Environment Management:** dotenv
+- **Reporting:** Playwright HTML Report and Allure
+- **CI/CD:** Jenkins
+- **Version Control:** Git and GitHub
+
+## Project Structure
+
+```text
+PlaywrightautomationPractice/
+│
+├── agents/
+│
+├── fixtures/
+│   └── Custom test fixtures
+│
+├── pages/
+│   └── Page Object Model classes
+│
+├── testData/
+│   └── Centralized test data
+│
+├── tests/
+│   └── Automated test specifications
+│
+├── utils/
+│   └── Reusable helper methods
+│
+├── .env.example
+├── .gitignore
+├── Jenkinsfile
+├── playwright.config.js
+├── playwright.ai.config.js
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
+## Framework Features
+
+- Page Object Model for maintainable and reusable code.
+- Custom fixtures for sharing test setup and dependencies.
+- Reusable helper methods and utilities.
+- Centralized test data management.
+- Environment variable configuration using dotenv.
+- Cross-browser testing support.
+- Parallel test execution.
+- Automatic screenshots, videos, and traces on test failures.
+- Playwright HTML reporting.
+- Allure reporting integration.
+- Jenkins pipeline integration.
+- Optional AI-assisted test planning.
+
+## Prerequisites
 
 - Node.js 22 or newer
 - npm
-- Claude API access only when generating AI plans
+- Git
+- Jenkins (optional, for CI/CD execution)
+- Claude API access (only for AI-assisted planning, if configured)
 
-## Install and run
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/AKANSHA978/PlaywrightautomationPractice.git
+```
+
+Navigate to the project:
+
+```bash
+cd PlaywrightautomationPractice
+```
+
+Install dependencies:
 
 ```bash
 npm ci
+```
+
+Install Playwright browsers:
+
+```bash
 npx playwright install
+```
+
+## Environment Configuration
+
+Create a `.env` file in the project root using `.env.example` as a reference.
+
+Add the required environment variables according to your local configuration.
+
+**Important:** Never commit your actual `.env` file or API secrets to GitHub.
+
+## Running Tests
+
+Run the complete test suite:
+
+```bash
 npm test
 ```
 
-`npm test` runs the functional suite on Chromium, Firefox, and WebKit. Run a focused subset with:
+Run smoke tests:
 
 ```bash
 npm run test:smoke
+```
+
+Run unit tests:
+
+```bash
 npm run test:unit
+```
+
+Run tests on Chromium:
+
+```bash
 npx playwright test --project=chromium
 ```
 
-The Playwright HTML report is written to `playwright-report/`:
+Run tests in headed mode:
+
+```bash
+npx playwright test --headed
+```
+
+## Test Reporting
+
+### Playwright HTML Report
+
+Generate and view the HTML report:
 
 ```bash
 npm run report
 ```
 
-Screenshots, traces, and videos are retained on test failure. The Allure reporter writes raw results to `allure-results/`.
+### Allure Report
 
-## Optional Claude Planner Agent
-
-The planner is opt-in. It asks Claude to produce a bounded JSON plan; it does not generate or run JavaScript. Plans are checked against a strict schema and an allowlist of SauceDemo actions/products/users. Generation never executes a plan automatically. Review the saved file before running it.
-
-Copy `.env.example` to `.env`, then set `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` to values available to your Claude API account. Do not commit `.env` or share API keys. Generate a plan:
-
-```bash
-npm run plan:ai -- "Add a backpack to the cart, verify it, then complete checkout"
-```
-
-Review the file under `generated-plans/`, then run it:
-
-```powershell
-$env:AI_PLAN_PATH = "generated-plans\plan-<timestamp>.json"
-npm run test:ai-plan
-```
-
-The executor supports only explicit page-object actions and named assertions. It rejects arbitrary selectors, JavaScript, URLs, and unknown actions. AI planning is not needed for normal tests or CI.
-
-## Locator Healer Agent
-
-The Healer Agent is deterministic and does not send page content to Claude. When a supported page-object selector is missing, it tries its explicitly defined alternative (such as an accessible role or placeholder) and uses it only if exactly one visible element matches. Successful healing is logged and attached to the Playwright test report. Ambiguous or missing alternatives do not heal; the original locator action runs and fails normally. The agent never edits source files or hides action failures.
-
-The initial supported actions cover login, inventory navigation/sorting, and checkout form controls. Add alternatives deliberately in the relevant page object when expanding coverage.
-
-## Test coverage
-
-- Login success, locked-out and invalid users, and required-field errors
-- Inventory contents, product details, all four sort orders, and add/remove behavior
-- Cart contents, count badge, removal, empty state, and continue-shopping navigation
-- Checkout required fields, cancel behavior, order summary/tax/total, order completion, and return to products
-- Cross-browser execution on Chromium, Firefox, and WebKit
-
-SauceDemo is a public demo site. Keep tests independent and avoid running them against production systems.
-
-## Project layout
+Allure raw results are generated in:
 
 ```text
-agents/       Claude planner, deterministic locator healer, and agent tests
-fixtures/     Shared Playwright fixtures and authenticated-user setup
-pages/        Page objects
-testData/     Demo users, products, and checkout data
-tests/        Deterministic functional regression tests
-utils/        Shared test utilities
-.github/      GitHub Actions workflow
+allure-results/
 ```
 
-## Jenkins
+Use the configured Allure commands to generate and open the report.
 
-The repository includes a cross-platform `Jenkinsfile`. It uses `bat` on Windows agents and `sh` on Linux agents, installs Chromium, runs planner schema tests and the Chromium regression suite, publishes both suites as Jenkins JUnit results, and archives the Playwright HTML report, Allure results, and test output. Planner test results are kept separate from Playwright's cleaned output directory. Jenkins takes the SauceDemo URL from `playwright.config.js` (`BASE_URL` can still be supplied externally to override it). Firefox and WebKit remain available in the Playwright configuration for compatible agents.
+## CI/CD Integration
 
-Jenkins prerequisites:
+This project includes a `Jenkinsfile` for Jenkins pipeline integration.
 
-- A Windows or Linux Jenkins agent with Node.js 22+, npm, Git, and the Playwright-supported browser dependencies for Chromium
-- Jenkins Pipeline and JUnit plugins
-- Network access to GitHub, npm, and SauceDemo
+The pipeline can be configured to:
 
-Create a **Pipeline** job in Jenkins:
+- Install project dependencies.
+- Install required Playwright browsers.
+- Execute automated test cases.
+- Generate test reports.
+- Publish test execution results.
 
-1. Select **Pipeline script from SCM** and choose **Git**.
-2. Set the repository URL to `https://github.com/AKANSHA978/PlaywrightautomationPractice.git`.
-3. Use branch specifier `*/main`.
-4. Set script path to `Jenkinsfile`, then save and run **Build Now**.
+## Learning Objectives
 
-The repository is public, so checkout does not require a GitHub credential. Do not put GitHub or Claude tokens in the Jenkinsfile. Jenkins displays test counts, failures, and historical trends through the JUnit results; the archived `playwright-report/` contains the interactive Playwright report, and `allure-results/` contains raw Allure data.
+This repository is also a hands-on learning project covering:
 
-## GitHub Actions
+1. JavaScript fundamentals for automation.
+2. Playwright locators and browser interactions.
+3. Assertions and synchronization.
+4. Page Object Model implementation.
+5. Fixtures and reusable test components.
+6. Environment variables and configuration management.
+7. API testing fundamentals.
+8. Test reporting with Playwright and Allure.
+9. Jenkins and CI/CD automation.
+10. Cross-browser and parallel execution.
 
-GitHub Actions runs unit tests and the browser suite on Chromium, Firefox, and WebKit for pushes and pull requests. HTML reports, Allure results, traces, screenshots, and videos are uploaded as workflow artifacts. CI does not need a Claude API secret.
+## Author
+
+**Akansha Bidua**
+
+GitHub: [AKANSHA978](https://github.com/AKANSHA978)
+
+---
+
+*This repository is continuously evolving as I practice and implement real-world Playwright automation framework concepts.*
